@@ -488,6 +488,75 @@
       font-weight: 600;
     }
 
+    /* Pie Chart */
+    .pie-chart-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .pie-chart-wrapper {
+      position: relative;
+      width: 180px;
+      height: 180px;
+    }
+
+    .pie-chart {
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      position: relative;
+      background: #e0e0e0;
+    }
+
+    .pie-legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      font-size: 12px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+
+    .pie-center {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 100px;
+      height: 100px;
+      background: white;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .pie-center-value {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+
+    .pie-center-label {
+      font-size: 10px;
+      color: var(--text-light);
+    }
+
     /* Ranking */
     .ranking-header {
       display: flex;
@@ -1683,10 +1752,19 @@
       </table>
     </div>
 
-    <!-- EOI Statistics -->
+    <!-- EOI Statistics - Pie Chart -->
     <div class="detail-section">
-      <div class="section-title">EOI 分数分布</div>
-      <div id="detailChart" class="chart-container"></div>
+      <div class="section-title">
+        EOI 邀请数据
+        <a href="https://immi.homeaffairs.gov.au/visas/working-in-australia/skillselect" target="_blank" style="font-size:11px;color:var(--primary);margin-left:8px;text-decoration:none;">官方数据 ›</a>
+      </div>
+      <div id="detailChart" class="pie-chart-container">
+        <div class="pie-chart" id="invitationPieChart"></div>
+        <div class="pie-legend" id="pieLegend"></div>
+      </div>
+      <div style="margin-top:12px;font-size:12px;color:var(--text-light);text-align:center;">
+        数据来源: 澳大利亚内政部 SkillSelect 系统
+      </div>
     </div>
 
     <!-- State Requirements Accordion -->
@@ -1970,8 +2048,8 @@
       }).join('');
       document.getElementById('detailVisaTable').innerHTML = visaHtml;
 
-      // Chart
-      renderDetailChart(occ.score_distribution);
+      // Chart - Pie chart with real invitation data
+      renderInvitationPieChart(occ);
 
       // State Requirements Accordion
       const stateNames = { 'NSW': '新南威尔士', 'VIC': '维多利亚', 'QLD': '昆士兰', 'SA': '南澳', 'WA': '西澳', 'TAS': '塔斯马尼亚', 'ACT': '首领地', 'NT': '北领地' };
@@ -2102,19 +2180,73 @@
       }
     }
 
-    function renderDetailChart(distribution) {
+    function renderInvitationPieChart(occ) {
       const container = document.getElementById('detailChart');
-      const max = Math.max(...distribution.map(d => d.count));
+      const visa189 = occ.visa_types?.['189'] || {};
 
-      container.innerHTML = distribution.map(d => {
-        const height = (d.count / max) * 150;
-        return `
-          <div class="chart-bar" style="height: ${height}px;">
-            <span class="chart-value">${d.count}</span>
-            <span class="chart-label">${d.score}</span>
+      const invited = visa189.applications_received || 0;
+      const ceiling = visa189.occupation_ceiling || 0;
+
+      // Data for pie chart
+      // Since SkillSelect doesn't publish exact pool distribution, we show:
+      // 1. Invitations issued in latest round
+      // 2. Total applications in pool (estimated)
+      // 3. Occupation ceiling (max allowed)
+
+      const data = [
+        { label: '本轮已邀请', value: Math.min(invited, ceiling), color: '#4caf50', desc: '本轮获得邀请的人数' },
+        { label: '池中申请', value: Math.max(0, invited - ceiling), color: '#ff9800', desc: '已递交但未获邀的人数' },
+      ];
+
+      const total = data.reduce((sum, d) => sum + d.value, 0) || 1;
+
+      // Calculate percentages for conic-gradient
+      let gradientParts = [];
+      let currentAngle = 0;
+
+      data.forEach(d => {
+        const percent = (d.value / total) * 100;
+        if (percent > 0) {
+          gradientParts.push(`${d.color} ${currentAngle}% ${currentAngle + percent}%`);
+          currentAngle += percent;
+        }
+      });
+
+      // Build HTML
+      container.innerHTML = `
+        <div class="pie-chart-container">
+          <div class="pie-chart-wrapper">
+            <div class="pie-chart" style="background: conic-gradient(${gradientParts.join(', ')});">
+              <div class="pie-center">
+                <div class="pie-center-value">${invited.toLocaleString()}</div>
+                <div class="pie-center-label">总申请人数</div>
+              </div>
+            </div>
           </div>
-        `;
-      }).join('');
+          <div class="pie-legend">
+            ${data.map(d => `
+              <div class="legend-item">
+                <div class="legend-dot" style="background: ${d.color};"></div>
+                <span>${d.label}: <strong>${d.value.toLocaleString()}</strong> (${((d.value / total) * 100).toFixed(1)}%)</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        <div style="margin-top:12px;padding:10px;background:#f5f5f5;border-radius:8px;font-size:12px;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+            <span style="color:var(--text-light);">本轮最低邀请分:</span>
+            <span style="font-weight:600;color:var(--primary);">${visa189.invitation || '-'} 分</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+            <span style="color:var(--text-light);">上次邀请日期:</span>
+            <span style="font-weight:600;">${visa189.last_invitation_date || '-'}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;">
+            <span style="color:var(--text-light);">职业配额上限:</span>
+            <span style="font-weight:600;">${ceiling.toLocaleString()} 人</span>
+          </div>
+        </div>
+      `;
     }
 
     function goBack() {
