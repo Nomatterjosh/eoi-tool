@@ -1,0 +1,2701 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>EOI查询工具 - 澳大利亚技术移民</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary: #d32f2f;
+      --primary-dark: #b71c1c;
+      --secondary: #ff6659;
+      --bg-gray: #f5f5f5;
+      --text-dark: #333;
+      --text-light: #666;
+      --border: #e0e0e0;
+      --white: #fff;
+      --success: #4caf50;
+      --warning: #ff9800;
+      --danger: #f44336;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: var(--bg-gray);
+      color: var(--text-dark);
+      min-height: 100vh;
+      padding-bottom: 60px;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: white;
+      padding: 20px 16px 60px;
+      position: relative;
+    }
+
+    .header-title {
+      font-size: 20px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header-subtitle {
+      font-size: 12px;
+      opacity: 0.9;
+      margin-top: 4px;
+    }
+
+    /* Tab Navigation */
+    .tab-nav {
+      display: flex;
+      background: white;
+      padding: 0 8px;
+      position: relative;
+      top: -40px;
+      border-radius: 16px 16px 0 0;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+    }
+
+    .tab-item {
+      flex: 1;
+      text-align: center;
+      padding: 12px 4px;
+      font-size: 12px;
+      color: var(--text-light);
+      cursor: pointer;
+      transition: all 0.3s;
+      position: relative;
+    }
+
+    .tab-item.active {
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .tab-item.active::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 30px;
+      height: 3px;
+      background: var(--primary);
+      border-radius: 2px;
+    }
+
+    .tab-icon {
+      font-size: 20px;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    /* Page Container */
+    .page-container {
+      padding: 0 12px;
+      position: relative;
+      top: -30px;
+    }
+
+    .page {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Search Box */
+    .search-box {
+      background: white;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .search-input-wrapper {
+      display: flex;
+      gap: 8px;
+    }
+
+    .search-input {
+      flex: 1;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+    }
+
+    .search-btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 20px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .search-btn:hover {
+      background: var(--primary-dark);
+    }
+
+    .clear-btn {
+      background: var(--bg-gray);
+      color: var(--text-light);
+      border: none;
+      border-radius: 8px;
+      width: 36px;
+      font-size: 18px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .clear-btn:hover {
+      background: #e0e0e0;
+      color: var(--text-dark);
+    }
+
+    .filter-tags {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .filter-tag {
+      background: #fff3e0;
+      color: #e65100;
+      padding: 4px 10px;
+      border-radius: 16px;
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .filter-tag.active {
+      background: var(--primary);
+      color: white;
+    }
+
+    /* Card */
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: var(--text-dark);
+    }
+
+    /* Occupation List */
+    .occupation-item {
+      background: white;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .occupation-item:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    }
+
+    .occupation-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 8px;
+    }
+
+    .occupation-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-dark);
+    }
+
+    .occupation-code {
+      font-size: 12px;
+      color: var(--text-light);
+      background: var(--bg-gray);
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    .occupation-meta {
+      display: flex;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--text-light);
+    }
+
+    .occupation-score {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .score-badge {
+      background: var(--primary);
+      color: white;
+      padding: 4px 12px;
+      border-radius: 16px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .shortage-badge {
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .shortage-S {
+      background: #c8e6c9;
+      color: #2e7d32;
+    }
+
+    .shortage-M {
+      background: #fff9c4;
+      color: #f57f17;
+    }
+
+    .shortage-R {
+      background: #ffe0b2;
+      color: #e65100;
+    }
+
+    .shortage-NS {
+      background: #ffcdd2;
+      color: #c62828;
+    }
+
+    .list-type-badge {
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .list-type-MLTSSL {
+      background: #e3f2fd;
+      color: #1565c0;
+    }
+
+    .list-type-STSOL {
+      background: #f3e5f5;
+      color: #7b1fa2;
+    }
+
+    .list-type-ROL {
+      background: #fff3e0;
+      color: #e65100;
+    }
+
+    .list-type-CSOL {
+      background: #e0f2f1;
+      color: #00695c;
+    }
+
+    /* Quick Stats Cards */
+    .quick-stat-card {
+      background: linear-gradient(135deg, #f5f5f5 0%, #eeeeee 100%);
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    .quick-stat-label {
+      font-size: 11px;
+      color: var(--text-light);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .quick-stat-value {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-dark);
+    }
+
+    /* Detail Page */
+    .detail-header {
+      background: #fff;
+      color: white;
+      padding: 0;
+      border-radius: 0;
+    }
+
+    .detail-back {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+
+    .detail-title {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .detail-code {
+      font-size: 13px;
+      opacity: 0.9;
+    }
+
+    .detail-section {
+      background: white;
+      border-radius: 12px;
+      padding: 16px;
+      margin: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-dark);
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--primary);
+      display: inline-block;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .info-item {
+      background: var(--bg-gray);
+      padding: 10px 12px;
+      border-radius: 8px;
+    }
+
+    .info-label {
+      font-size: 11px;
+      color: var(--text-light);
+      margin-bottom: 4px;
+    }
+
+    .info-value {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-dark);
+    }
+
+    .visa-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .visa-table th {
+      background: var(--bg-gray);
+      padding: 10px 8px;
+      text-align: left;
+      font-weight: 600;
+      color: var(--text-dark);
+    }
+
+    .visa-table td {
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .visa-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Chart */
+    .chart-container {
+      height: 200px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-around;
+      padding: 20px 0;
+      gap: 8px;
+    }
+
+    .chart-bar {
+      flex: 1;
+      max-width: 50px;
+      background: linear-gradient(to top, var(--primary), var(--secondary));
+      border-radius: 4px 4px 0 0;
+      position: relative;
+      transition: height 0.5s ease;
+    }
+
+    .chart-label {
+      position: absolute;
+      bottom: -20px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 10px;
+      color: var(--text-light);
+      white-space: nowrap;
+    }
+
+    .chart-value {
+      position: absolute;
+      top: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 9px;
+      color: var(--text-dark);
+      font-weight: 600;
+    }
+
+    /* Ranking */
+    .ranking-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .ranking-date {
+      font-size: 12px;
+      color: var(--text-light);
+    }
+
+    .ranking-tabs {
+      display: flex;
+      gap: 8px;
+    }
+
+    .ranking-tab {
+      padding: 6px 12px;
+      border-radius: 16px;
+      font-size: 12px;
+      background: var(--bg-gray);
+      color: var(--text-light);
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .ranking-tab.active {
+      background: var(--primary);
+      color: white;
+    }
+
+    .ranking-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .ranking-item:last-child {
+      border-bottom: none;
+    }
+
+    .ranking-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--bg-gray);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+      margin-right: 12px;
+    }
+
+    .ranking-num.top1 {
+      background: #ffd700;
+      color: #5d4e00;
+    }
+
+    .ranking-num.top2 {
+      background: #c0c0c0;
+      color: #4a4a4a;
+    }
+
+    .ranking-num.top3 {
+      background: #cd7f32;
+      color: #3d2500;
+    }
+
+    .ranking-info {
+      flex: 1;
+    }
+
+    .ranking-name {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-dark);
+    }
+
+    .ranking-meta {
+      font-size: 11px;
+      color: var(--text-light);
+      margin-top: 2px;
+    }
+
+    .ranking-score {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .trend-up {
+      color: var(--success);
+      font-size: 11px;
+    }
+
+    .trend-down {
+      color: var(--danger);
+      font-size: 11px;
+    }
+
+    .trend-stable {
+      color: var(--warning);
+      font-size: 11px;
+    }
+
+    /* Shortage occupation highlight */
+    .ranking-item.shortage {
+      border-left: 3px solid var(--success);
+    }
+    .ranking-item.regional-shortage {
+      border-left: 3px solid #2196f3;
+    }
+
+    /* State Grid */
+    .state-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .state-item {
+      background: var(--bg-gray);
+      padding: 12px 8px;
+      border-radius: 8px;
+      text-align: center;
+      font-size: 11px;
+    }
+
+    .state-name {
+      font-weight: 600;
+      color: var(--text-dark);
+      margin-bottom: 4px;
+    }
+
+    .state-status {
+      font-size: 10px;
+      color: var(--success);
+    }
+
+    /* Resources */
+    .resource-item {
+      display: flex;
+      align-items: center;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .resource-item:last-child {
+      border-bottom: none;
+    }
+
+    .resource-icon {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 18px;
+      margin-right: 12px;
+    }
+
+    .resource-info {
+      flex: 1;
+    }
+
+    .resource-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-dark);
+    }
+
+    .resource-desc {
+      font-size: 11px;
+      color: var(--text-light);
+      margin-top: 2px;
+    }
+
+    .resource-arrow {
+      color: var(--text-light);
+      font-size: 14px;
+    }
+
+    /* Subscription Page */
+    .subscription-hero {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: white;
+      padding: 30px 20px;
+      text-align: center;
+      border-radius: 0 0 24px 24px;
+    }
+
+    .subscription-title {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .subscription-desc {
+      font-size: 13px;
+      opacity: 0.9;
+    }
+
+    .price-card {
+      background: white;
+      border-radius: 16px;
+      padding: 24px;
+      margin: 16px;
+      text-align: center;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+    }
+
+    .price-amount {
+      font-size: 48px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .price-amount span {
+      font-size: 16px;
+      color: var(--text-light);
+    }
+
+    .price-period {
+      font-size: 13px;
+      color: var(--text-light);
+      margin-top: 4px;
+    }
+
+    .feature-list {
+      text-align: left;
+      margin: 20px 0;
+    }
+
+    .feature-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      font-size: 14px;
+      color: var(--text-dark);
+    }
+
+    .feature-check {
+      color: var(--success);
+      font-weight: bold;
+    }
+
+    .subscribe-btn {
+      width: 100%;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .subscribe-btn:hover {
+      background: var(--primary-dark);
+    }
+
+    /* FAQ */
+    .faq-item {
+      border-bottom: 1px solid var(--border);
+      padding: 14px 0;
+    }
+
+    .faq-item:last-child {
+      border-bottom: none;
+    }
+
+    .faq-question {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-dark);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .faq-q {
+      background: var(--primary);
+      color: white;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+
+    .faq-answer {
+      font-size: 13px;
+      color: var(--text-light);
+      line-height: 1.6;
+      padding-left: 28px;
+    }
+
+    /* Admin Page */
+    .import-drop-zone {
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      padding: 32px 16px;
+      text-align: center;
+      transition: all 0.3s;
+      background: var(--bg-gray);
+    }
+
+    .import-drop-zone.dragover {
+      border-color: var(--primary);
+      background: rgba(211, 47, 47, 0.05);
+    }
+
+    .import-icon {
+      font-size: 40px;
+      margin-bottom: 12px;
+    }
+
+    .import-text {
+      font-size: 14px;
+      color: var(--text-light);
+      margin-bottom: 8px;
+    }
+
+    .import-btn {
+      display: inline-block;
+      background: var(--primary);
+      color: white;
+      padding: 10px 24px;
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .import-btn:hover {
+      background: var(--primary-dark);
+    }
+
+    .import-preview-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px;
+      background: var(--bg-gray);
+      border-radius: 8px 8px 0 0;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .import-preview-content {
+      border: 1px solid var(--border);
+      border-top: none;
+      border-radius: 0 0 8px 8px;
+      padding: 12px;
+      max-height: 200px;
+      overflow-y: auto;
+      font-size: 12px;
+      font-family: monospace;
+      white-space: pre-wrap;
+      background: #fafafa;
+    }
+
+    .import-confirm-btn {
+      width: 100%;
+      padding: 14px;
+      background: var(--success);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 16px;
+      transition: background 0.3s;
+    }
+
+    .import-confirm-btn:hover {
+      background: #43a047;
+    }
+
+    .import-cancel-btn {
+      width: 100%;
+      padding: 12px;
+      background: var(--bg-gray);
+      color: var(--text-dark);
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: background 0.3s;
+    }
+
+    .import-cancel-btn:hover {
+      background: #e0e0e0;
+    }
+
+    .code-block {
+      background: #f5f5f5;
+      border-radius: 8px;
+      padding: 12px;
+      font-family: 'Courier New', monospace;
+      font-size: 11px;
+      line-height: 1.5;
+      overflow-x: auto;
+      white-space: pre;
+      color: var(--text-dark);
+    }
+
+    .action-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .action-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 16px;
+      background: var(--bg-gray);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-align: left;
+    }
+
+    .action-btn:hover {
+      background: white;
+      border-color: var(--primary);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .update-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .step-item {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .step-num {
+      width: 28px;
+      height: 28px;
+      background: var(--primary);
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .step-content {
+      flex: 1;
+    }
+
+    .step-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-dark);
+      margin-bottom: 4px;
+    }
+
+    .step-desc {
+      font-size: 13px;
+      color: var(--text-light);
+      line-height: 1.5;
+    }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 1000;
+      animation: fadeIn 0.3s;
+    }
+
+    .modal.active {
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .modal-content {
+      background: white;
+      width: 100%;
+      max-height: 85vh;
+      border-radius: 16px 16px 0 0;
+      overflow-y: auto;
+      animation: slideUp 0.3s;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      background: white;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .modal-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--bg-gray);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 18px;
+      color: var(--text-light);
+    }
+
+    .modal-body {
+      padding: 16px;
+    }
+
+    /* Loading */
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: var(--text-light);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-light);
+    }
+
+    .empty-icon {
+      font-size: 48px;
+      margin-bottom: 12px;
+      opacity: 0.5;
+    }
+
+    /* Subpage Header */
+    .subpage {
+      display: none;
+    }
+
+    .subpage.active {
+      display: block;
+    }
+
+    /* Calculator */
+    .calc-section {
+      margin-bottom: 20px;
+    }
+
+    .calc-section-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-dark);
+      margin-bottom: 10px;
+    }
+
+    .calc-option {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px;
+      background: var(--bg-gray);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .calc-option:hover {
+      background: #eeeeee;
+    }
+
+    .calc-option.selected {
+      background: #ffebee;
+      border: 1px solid var(--primary);
+    }
+
+    .calc-checkbox {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px;
+      background: var(--bg-gray);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .calc-checkbox:hover {
+      background: #eeeeee;
+    }
+
+    .calc-checkbox.selected {
+      background: #e8f5e9;
+      border: 1px solid var(--success);
+    }
+
+    .calc-points {
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .total-points {
+      background: var(--primary);
+      color: white;
+      padding: 16px;
+      border-radius: 12px;
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .total-label {
+      font-size: 13px;
+      opacity: 0.9;
+    }
+
+    .total-value {
+      font-size: 32px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Home Page -->
+  <div id="page-home" class="page active">
+    <div class="header">
+      <div class="header-title">
+        <span>🇦🇺</span>
+        <span>澳大利亚 EOI 查询工具</span>
+      </div>
+      <div class="header-subtitle">SkillSelect 技术移民数据查询</div>
+    </div>
+
+    <div class="tab-nav">
+      <div class="tab-item active" data-tab="home">
+        <span class="tab-icon">🔍</span>
+        <span>首页</span>
+      </div>
+      <div class="tab-item" data-tab="rankings">
+        <span class="tab-icon">📊</span>
+        <span>EOI排名</span>
+      </div>
+      <div class="tab-item" data-tab="resources">
+        <span class="tab-icon">📚</span>
+        <span>资源</span>
+      </div>
+      <div class="tab-item" data-tab="subscription">
+        <span class="tab-icon">💎</span>
+        <span>上岸</span>
+      </div>
+      <div class="tab-item" data-tab="admin">
+        <span class="tab-icon">⚙️</span>
+        <span>管理</span>
+      </div>
+    </div>
+
+    <div class="page-container">
+      <div class="search-box">
+        <div class="search-input-wrapper">
+          <input type="text" class="search-input" id="searchInput" placeholder="搜索职业名称/代码 (如: accountant, 221111)">
+          <button class="search-btn" onclick="searchOccupations()">查询</button>
+          <button class="clear-btn" id="clearBtn" onclick="clearSearch()" style="display:none;">×</button>
+        </div>
+        <div class="filter-tags">
+          <span class="filter-tag active" data-filter="all" onclick="setFilter('all')">全部</span>
+          <span class="filter-tag" data-filter="S" onclick="setFilter('S')">短缺</span>
+          <span class="filter-tag" data-filter="M" onclick="setFilter('M')">都市短缺</span>
+          <span class="filter-tag" data-filter="R" onclick="setFilter('R')">偏远短缺</span>
+          <span class="filter-tag" data-filter="NS" onclick="setFilter('NS')">非短缺</span>
+        </div>
+      </div>
+
+      <div id="occupationList"></div>
+    </div>
+  </div>
+
+  <!-- Rankings Page -->
+  <div id="page-rankings" class="page">
+    <div class="header">
+      <div class="header-title">
+        <span>📊</span>
+        <span>EOI 排名数据</span>
+      </div>
+      <div class="header-subtitle">全澳技术移民邀请统计</div>
+    </div>
+
+    <div class="tab-nav">
+      <div class="tab-item" data-tab="home">
+        <span class="tab-icon">🔍</span>
+        <span>首页</span>
+      </div>
+      <div class="tab-item active" data-tab="rankings">
+        <span class="tab-icon">📊</span>
+        <span>EOI排名</span>
+      </div>
+      <div class="tab-item" data-tab="resources">
+        <span class="tab-icon">📚</span>
+        <span>资源</span>
+      </div>
+      <div class="tab-item" data-tab="subscription">
+        <span class="tab-icon">💎</span>
+        <span>上岸</span>
+      </div>
+      <div class="tab-item" data-tab="admin">
+        <span class="tab-icon">⚙️</span>
+        <span>管理</span>
+      </div>
+    </div>
+
+    <div class="page-container">
+      <div class="card">
+        <div class="ranking-header">
+          <div>
+            <div class="card-title">最新邀请概览</div>
+            <div class="ranking-date" id="rankingsDate">2026年3月19日</div>
+          </div>
+          <div class="ranking-tabs">
+            <span class="ranking-tab active" data-visa="189" onclick="switchVisaTab('189')">189</span>
+            <span class="ranking-tab" data-visa="190" onclick="switchVisaTab('190')">190</span>
+            <span class="ranking-tab" data-visa="491" onclick="switchVisaTab('491')">491</span>
+          </div>
+        </div>
+
+        <div class="info-grid">
+          <div class="info-item">
+            <div class="info-label">本轮总邀请</div>
+            <div class="info-value" id="totalInvitations">3,500</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">覆盖职业</div>
+            <div class="info-value" id="totalOccupations">45</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">热门职业 TOP 10</div>
+        <div id="rankingsList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">各州担保配额</div>
+        <div id="stateQuota"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">月度递交趋势</div>
+        <div id="trendChart" class="chart-container"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Resources Page -->
+  <div id="page-resources" class="page">
+    <div class="header">
+      <div class="header-title">
+        <span>📚</span>
+        <span>EOI 资源中心</span>
+      </div>
+      <div class="header-subtitle">移民打分表 & 实用工具</div>
+    </div>
+
+    <div class="tab-nav">
+      <div class="tab-item" data-tab="home">
+        <span class="tab-icon">🔍</span>
+        <span>首页</span>
+      </div>
+      <div class="tab-item" data-tab="rankings">
+        <span class="tab-icon">📊</span>
+        <span>EOI排名</span>
+      </div>
+      <div class="tab-item active" data-tab="resources">
+        <span class="tab-icon">📚</span>
+        <span>资源</span>
+      </div>
+      <div class="tab-item" data-tab="subscription">
+        <span class="tab-icon">💎</span>
+        <span>上岸</span>
+      </div>
+      <div class="tab-item" data-tab="admin">
+        <span class="tab-icon">⚙️</span>
+        <span>管理</span>
+      </div>
+    </div>
+
+    <div class="page-container">
+      <div class="card" onclick="showCalculator()">
+        <div class="resource-item" style="padding: 0;">
+          <div class="resource-icon">🧮</div>
+          <div class="resource-info">
+            <div class="resource-title">EOI 打分计算器</div>
+            <div class="resource-desc">计算你的技术移民评分</div>
+          </div>
+          <span class="resource-arrow">›</span>
+        </div>
+      </div>
+
+      <div class="card" onclick="showAgeCalculator()">
+        <div class="resource-item" style="padding: 0;">
+          <div class="resource-icon">🎂</div>
+          <div class="resource-info">
+            <div class="resource-title">年龄计算器</div>
+            <div class="resource-desc">计算年龄加分</div>
+          </div>
+          <span class="resource-arrow">›</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">常见问题 FAQ</div>
+        <div id="faqList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">数据来源</div>
+        <p style="font-size: 13px; color: var(--text-light); line-height: 1.6;">
+          本工具数据来源于澳大利亚内政部 SkillSelect EOI 官方数据系统。
+          实际邀请情况可能有所变化，请以官方最新公布为准。
+        </p>
+        <p style="font-size: 12px; color: var(--text-light); margin-top: 10px;">
+          📎 <a href="https://api.dynamic.reports.employment.gov.au/anonap/extensions/hSKLS02_SkillSelect_EOI_Data/hSKLS02_SkillSelect_EOI_Data.html" target="_blank" style="color: var(--primary);">澳大利亚内政部 SkillSelect</a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Subscription Page -->
+  <div id="page-subscription" class="page">
+    <div class="subscription-hero">
+      <div class="subscription-title">🌟 上岸中心</div>
+      <div class="subscription-desc">获取更详细的移民规划和专业指导</div>
+    </div>
+
+    <div class="tab-nav">
+      <div class="tab-item" data-tab="home">
+        <span class="tab-icon">🔍</span>
+        <span>首页</span>
+      </div>
+      <div class="tab-item" data-tab="rankings">
+        <span class="tab-icon">📊</span>
+        <span>EOI排名</span>
+      </div>
+      <div class="tab-item" data-tab="resources">
+        <span class="tab-icon">📚</span>
+        <span>资源</span>
+      </div>
+      <div class="tab-item active" data-tab="subscription">
+        <span class="tab-icon">💎</span>
+        <span>上岸</span>
+      </div>
+      <div class="tab-item" data-tab="admin">
+        <span class="tab-icon">⚙️</span>
+        <span>管理</span>
+      </div>
+    </div>
+
+    <div class="page-container">
+      <div class="price-card">
+        <div class="price-amount">¥99<span>/月</span></div>
+        <div class="price-period">按月订阅，随时取消</div>
+
+        <div class="feature-list">
+          <div class="feature-item">
+            <span class="feature-check">✓</span>
+            <span>无限次查询 EOI 数据</span>
+          </div>
+          <div class="feature-item">
+            <span class="feature-check">✓</span>
+            <span>实时邀请分数提醒</span>
+          </div>
+          <div class="feature-item">
+            <span class="feature-check">✓</span>
+            <span>个性化职业规划</span>
+          </div>
+          <div class="feature-item">
+            <span class="feature-check">✓</span>
+            <span>州担保政策解读</span>
+          </div>
+          <div class="feature-item">
+            <span class="feature-check">✓</span>
+            <span>一对一移民顾问咨询</span>
+          </div>
+        </div>
+
+        <button class="subscribe-btn" onclick="alert('订阅功能开发中，敬请期待！')">
+          立即订阅
+        </button>
+      </div>
+
+      <div class="card" style="text-align: center;">
+        <p style="font-size: 13px; color: var(--text-light);">
+          订阅即表示同意我们的<br>
+          <a href="#" style="color: var(--primary);">服务条款</a> 和 <a href="#" style="color: var(--primary);">隐私政策</a>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Page -->
+  <div id="page-admin" class="page">
+    <div class="header">
+      <div class="header-title">
+        <span>⚙️</span>
+        <span>数据管理中心</span>
+      </div>
+      <div class="header-subtitle">管理职业数据更新</div>
+    </div>
+
+    <div class="tab-nav">
+      <div class="tab-item" data-tab="home">
+        <span class="tab-icon">🔍</span>
+        <span>首页</span>
+      </div>
+      <div class="tab-item" data-tab="rankings">
+        <span class="tab-icon">📊</span>
+        <span>EOI排名</span>
+      </div>
+      <div class="tab-item" data-tab="resources">
+        <span class="tab-icon">📚</span>
+        <span>资源</span>
+      </div>
+      <div class="tab-item" data-tab="subscription">
+        <span class="tab-icon">💎</span>
+        <span>上岸</span>
+      </div>
+      <div class="tab-item active" data-tab="admin">
+        <span class="tab-icon">⚙️</span>
+        <span>管理</span>
+      </div>
+    </div>
+
+    <div class="page-container">
+      <div class="card">
+        <div class="card-title">📊 当前数据状态</div>
+        <div class="info-grid">
+          <div class="info-item">
+            <div class="info-label">数据版本</div>
+            <div class="info-value" id="dataVersion">v1.0.0</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">数据日期</div>
+            <div class="info-value" id="dataDate">2026年3月</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">职业数量</div>
+            <div class="info-value" id="occupationCount">0</div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">更新方式</div>
+            <div class="info-value">手动导入</div>
+          </div>
+        </div>
+        <div style="margin-top: 16px; padding: 12px; background: var(--bg-gray); border-radius: 8px;">
+          <div style="font-size: 13px; color: var(--text-light); line-height: 1.6;">
+            <strong style="color: var(--primary);">💡 数据来源说明</strong><br>
+            数据来源：澳大利亚政府 SkillSelect EOI Data<br>
+            每月更新一次，需手动从官网下载并导入
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📥 导入新数据</div>
+        <p style="font-size: 13px; color: var(--text-light); margin-bottom: 16px;">
+          选择或拖拽 JSON 格式的数据文件进行导入
+        </p>
+        <div class="import-drop-zone" id="importDropZone">
+          <div class="import-icon">📁</div>
+          <div class="import-text">将文件拖拽到此处</div>
+          <div class="import-text" style="font-size: 12px;">或</div>
+          <label class="import-btn">
+            选择文件
+            <input type="file" id="importFile" accept=".json" style="display: none;">
+          </label>
+        </div>
+        <div id="importPreview" style="display: none; margin-top: 16px;">
+          <div class="import-preview-header">
+            <span>📋 预览数据</span>
+            <span id="previewFileName"></span>
+          </div>
+          <div id="previewContent" class="import-preview-content"></div>
+          <button class="import-confirm-btn" onclick="confirmImport()">确认导入</button>
+          <button class="import-cancel-btn" onclick="cancelImport()">取消</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📋 数据格式说明</div>
+        <div style="font-size: 13px; line-height: 1.8;">
+          <p style="margin-bottom: 12px;">导入的 JSON 文件需包含以下结构：</p>
+          <div class="code-block">
+{
+  "version": "2026.03",
+  "update_date": "2026-03-01",
+  "occupations": [
+    {
+      "code": "221111",
+      "name_en": "Accountant (General)",
+      "name_cn": "普通会计",
+      "assessing_authority": "CA ANZ",
+      "skill_level": "Skill Level 1",
+      "visa_types": {
+        "189": { "invitation": 75, "invited": 1200 },
+        "190": { "invitation": 70, "invited": 450 },
+        "491": { "invitation": 65, "invited": 380 }
+      },
+      "shortage_status": "NS",
+      "shortage_label": "非短缺",
+      "state_status": {
+        "NSW": { "190": "75", "491": "70" },
+        "VIC": { "190": "70", "491": "65" }
+      }
+    }
+  ]
+}
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🔧 快速操作</div>
+        <div class="action-buttons">
+          <button class="action-btn" onclick="exportCurrentData()">
+            <span>📤</span> 导出当前数据
+          </button>
+          <button class="action-btn" onclick="resetToSampleData()">
+            <span>🔄</span> 重置为示例数据
+          </button>
+          <button class="action-btn" onclick="showDataFormatHelp()">
+            <span>❓</span> 获取数据格式帮助
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📅 手动更新数据步骤</div>
+        <div class="update-steps">
+          <div class="step-item">
+            <div class="step-num">1</div>
+            <div class="step-content">
+              <div class="step-title">访问 SkillSelect 官方数据</div>
+              <div class="step-desc">打开 <a href="https://api.dynamic.reports.employment.gov.au/anonap/extensions/hSKLS02_SkillSelect_EOI_Data/hSKLS02_SkillSelect_EOI_Data.html" target="_blank" style="color: var(--primary);">官方 EOI Data 页面</a></div>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">2</div>
+            <div class="step-content">
+              <div class="step-title">选择数据范围</div>
+              <div class="step-desc">选择日期、职业类别、签证类型进行筛选</div>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">3</div>
+            <div class="step-content">
+              <div class="step-title">记录数据</div>
+              <div class="step-desc">手动记录或截图需要的数据（最低邀请分、获邀人数等）</div>
+            </div>
+          </div>
+          <div class="step-item">
+            <div class="step-num">4</div>
+            <div class="step-content">
+              <div class="step-title">上传导入</div>
+              <div class="step-desc">将数据整理成 JSON 格式，上传到本页面</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detail Subpage -->
+  <div id="subpage-detail" class="subpage" style="padding-bottom:30px;">
+    <!-- Header -->
+    <div class="detail-header" style="padding:16px;background:#fff;border-bottom:1px solid var(--border);">
+      <div class="detail-back" onclick="goBack()" style="font-size:14px;color:var(--primary);cursor:pointer;margin-bottom:8px;">
+        <span style="font-size:18px;">‹</span> 返回
+      </div>
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+        <div>
+          <div id="detailTitle" style="font-size:20px;font-weight:700;color:var(--text-dark);">职业详情</div>
+          <div id="detailCode" style="font-size:13px;color:var(--text-light);margin-top:2px;">ANZSCO: -</div>
+          <div id="detailNameEn" style="font-size:13px;color:var(--text-light);font-style:italic;margin-top:2px;">-</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <span id="detailListType" class="list-type-badge" style="padding:6px 12px;font-size:12px;">-</span>
+          <span id="detailSkillLevelBadge" class="shortage-badge shortage-NS" style="padding:6px 12px;font-size:12px;">-</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Stats Cards -->
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:12px;">
+      <div class="quick-stat-card">
+        <div class="quick-stat-label">评估机构</div>
+        <div class="quick-stat-value" id="detailAuthority">-</div>
+      </div>
+      <div class="quick-stat-card">
+        <div class="quick-stat-label">英语要求</div>
+        <div class="quick-stat-value" id="detailEnglish">-</div>
+      </div>
+      <div class="quick-stat-card">
+        <div class="quick-stat-label">学历要求</div>
+        <div class="quick-stat-value" id="detailEducation">-</div>
+      </div>
+      <div class="quick-stat-card">
+        <div class="quick-stat-label">工作经验</div>
+        <div class="quick-stat-value" id="detailExperience">-</div>
+      </div>
+    </div>
+
+    <!-- Income & Age Stats -->
+    <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:0 12px 12px;">
+      <div class="quick-stat-card" style="background:linear-gradient(135deg,#e8f5e9 0%,#c8e6c9 100%);">
+        <div class="quick-stat-label">平均收入 (男性)</div>
+        <div class="quick-stat-value" id="detailIncomeMale" style="color:#2e7d32;">-</div>
+      </div>
+      <div class="quick-stat-card" style="background:linear-gradient(135deg,#fce4ec 0%,#f8bbd9 100%);">
+        <div class="quick-stat-label">平均收入 (女性)</div>
+        <div class="quick-stat-value" id="detailIncomeFemale" style="color:#c2185b;">-</div>
+      </div>
+    </div>
+
+    <!-- Description -->
+    <div class="detail-section">
+      <div class="section-title">职业描述</div>
+      <p style="font-size:13px;color:var(--text-dark);line-height:1.7;" id="detailDescription">-</p>
+    </div>
+
+    <!-- Job Duties -->
+    <div class="detail-section">
+      <div class="section-title">主要工作职责</div>
+      <ul style="font-size:13px;color:var(--text-dark);line-height:1.9;padding-left:18px;" id="detailTasks"></ul>
+    </div>
+
+    <!-- Visa Options Table - NEW COMPREHENSIVE -->
+    <div class="detail-section">
+      <div class="section-title">可申请签证类型</div>
+      <table class="visa-table" style="font-size:12px;">
+        <thead>
+          <tr>
+            <th>签证</th>
+            <th>名称</th>
+            <th>ELIGIBLE</th>
+            <th>最低分数</th>
+            <th>备注</th>
+          </tr>
+        </thead>
+        <tbody id="detailVisaTable"></tbody>
+      </table>
+    </div>
+
+    <!-- EOI Statistics -->
+    <div class="detail-section">
+      <div class="section-title">EOI 分数分布</div>
+      <div id="detailChart" class="chart-container"></div>
+    </div>
+
+    <!-- State Requirements Accordion -->
+    <div class="detail-section">
+      <div class="section-title">各州担保要求</div>
+      <div id="detailStateAccordion"></div>
+    </div>
+
+    <!-- Special Notes -->
+    <div class="detail-section" id="detailNotesSection" style="display:none;">
+      <div class="section-title">特别说明</div>
+      <div id="detailNotes" style="font-size:13px;color:var(--text-dark);line-height:1.7;background:#fff3e0;padding:12px;border-radius:8px;border-left:4px solid #ff9800;"></div>
+    </div>
+
+    <!-- Competition Analysis -->
+    <div class="detail-section">
+      <div class="section-title">竞争形势分析</div>
+      <div class="info-grid">
+        <div class="info-item">
+          <div class="info-label">竞争程度</div>
+          <div class="info-value" id="detailCompetition">-</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">趋势</div>
+          <div class="info-value" id="detailTrend">-</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">预计审理时间</div>
+          <div class="info-value" id="detailProcessing">-</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">短缺状态</div>
+          <div class="info-value"><span id="detailShortage" class="shortage-badge shortage-NS">-</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Calculator Modal -->
+  <div id="calculatorModal" class="modal">
+    <div class="modal-content" style="max-height:85vh;">
+      <div class="modal-header">
+        <div class="modal-title">EOI 打分计算器</div>
+        <div class="modal-close" onclick="closeCalculator()">×</div>
+      </div>
+      <div class="modal-body" style="overflow-y:auto;">
+        <div class="calc-section">
+          <div class="calc-section-title">1️⃣ 年龄加分</div>
+          <div id="ageOptions"></div>
+        </div>
+
+        <div class="calc-section">
+          <div class="calc-section-title">2️⃣ 英语水平</div>
+          <div id="englishOptions"></div>
+        </div>
+
+        <div class="calc-section">
+          <div class="calc-section-title">3️⃣ 学历</div>
+          <div id="educationOptions"></div>
+        </div>
+
+        <div class="calc-section">
+          <div class="calc-section-title">4️⃣ 澳洲工作经验</div>
+          <div id="ausExperienceOptions"></div>
+        </div>
+
+        <div class="calc-section">
+          <div class="calc-section-title">5️⃣ 境外工作经验</div>
+          <div id="overseasExperienceOptions"></div>
+        </div>
+
+        <div class="calc-section">
+          <div class="calc-section-title">6️⃣ 配偶加分</div>
+          <div id="partnerOptions"></div>
+        </div>
+
+        <div class="calc-section">
+          <div class="calc-section-title">7️⃣ 其他加分</div>
+          <div id="otherOptions"></div>
+        </div>
+
+        <div class="total-points" style="background:linear-gradient(135deg,var(--primary) 0%,var(--primary-dark) 100%);color:white;">
+          <div class="total-label" style="color:rgba(255,255,255,0.9);">你的 EOI 总分</div>
+          <div class="total-value" id="totalScore" style="color:white;">0</div>
+        </div>
+        <div id="scoreAdvice" style="text-align:center;font-size:13px;color:var(--text-light);margin-top:8px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Age Calculator Modal -->
+  <div id="ageCalculatorModal" class="modal">
+    <!-- Dynamic content inserted by JS -->
+  </div>
+
+  <script src="data.js"></script>
+  <script>
+    // State
+    let currentFilter = 'all';
+    let searchQuery = '';
+    let selectedOccupation = null;
+    let calculatorSelections = {
+      age: null,
+      english: null,
+      education: null,
+      ausExperience: null,
+      overseasExperience: null,
+      partner: null,
+      stem: false,
+      naati: false,
+      regionalStudy: false,
+      specialistEdu: false
+    };
+    let currentVisaTab = '189';
+    let debounceTimer = null;
+
+    // Tab Navigation
+    document.querySelectorAll('.tab-item').forEach(tab => {
+      tab.addEventListener('click', () => {
+        const tabName = tab.dataset.tab;
+        switchTab(tabName);
+      });
+    });
+
+    function switchTab(tabName) {
+      // Update tab nav
+      document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+      document.querySelector(`[data-tab="${tabName}"]`).classList.add('active');
+
+      // Update pages
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById(`page-${tabName}`).classList.add('active');
+
+      // Hide detail subpage
+      document.getElementById('subpage-detail').classList.remove('active');
+
+      // Load data if needed
+      if (tabName === 'rankings') {
+        loadRankingsData();
+      } else if (tabName === 'resources') {
+        loadFAQ();
+      }
+    }
+
+    // Search & Filter
+    function setFilter(filter) {
+      currentFilter = filter;
+      document.querySelectorAll('.filter-tag').forEach(t => t.classList.remove('active'));
+      document.querySelector(`[data-filter="${filter}"]`).classList.add('active');
+      searchOccupations();
+    }
+
+    function searchOccupations() {
+      const query = document.getElementById('searchInput').value.toLowerCase().trim();
+      searchQuery = query;
+      renderOccupations();
+    }
+
+    function renderOccupations() {
+      let filtered = OCCUPATION_DATA;
+
+      // Apply filter
+      if (currentFilter !== 'all') {
+        filtered = filtered.filter(occ => occ.shortage_status === currentFilter);
+      }
+
+      // Apply search
+      if (searchQuery) {
+        filtered = filtered.filter(occ => {
+          const q = searchQuery.toLowerCase();
+          const cnMatch = occ.name_cn.toLowerCase().includes(q);
+          const enMatch = occ.name_en.toLowerCase().includes(q);
+          const codeMatch = occ.code.includes(q);
+          return cnMatch || enMatch || codeMatch;
+        });
+      }
+
+      const container = document.getElementById('occupationList');
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">🔍</div>
+            <p>未找到匹配的职业</p>
+            <p style="font-size: 12px; margin-top: 8px;">请尝试其他关键词或筛选条件</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(occ => `
+        <div class="occupation-item" onclick="showOccupationDetail(${occ.id})">
+          <div class="occupation-header">
+            <div class="occupation-name">${occ.name_cn}</div>
+            <div class="occupation-code">${occ.code}</div>
+          </div>
+          <div class="occupation-meta">
+            <span>📋 ${occ.assessing_authority}</span>
+            <span>📊 ${occ.visa_types['189'].invitation}分</span>
+          </div>
+          <div class="occupation-score">
+            <span class="score-badge">189: ${occ.visa_types['189']?.invitation || '-'}分</span>
+            <span class="shortage-badge shortage-${occ.shortage_status}">${occ.shortage_label}</span>
+            <span class="list-type-badge list-type-${occ.list_type}" style="margin-left:4px;">${occ.list_type}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Occupation Detail
+    function showOccupationDetail(id) {
+      const occ = OCCUPATION_DATA.find(o => o.id === id);
+      if (!occ) return;
+
+      selectedOccupation = occ;
+
+      // Basic info
+      document.getElementById('detailTitle').textContent = occ.name_cn;
+      document.getElementById('detailCode').textContent = `ANZSCO: ${occ.code}`;
+      document.getElementById('detailNameEn').textContent = occ.name_en || occ.name_cn;
+      document.getElementById('detailAuthority').textContent = occ.assessing_authority || '-';
+
+      // List type badge
+      const listTypeEl = document.getElementById('detailListType');
+      const listTypeLabels = { 'MLTSSL': 'MLTSSL 中长期', 'STSOL': 'STSOL 短期', 'ROL': 'ROL 偏远地区', 'CSOL': 'CSOL 核心技能' };
+      listTypeEl.textContent = listTypeLabels[occ.list_type] || occ.list_type || '-';
+      listTypeEl.className = `list-type-badge list-type-${occ.list_type || 'MLTSSL'}`;
+
+      // Skill level badge
+      const skillEl = document.getElementById('detailSkillLevelBadge');
+      skillEl.textContent = occ.skill_level || '-';
+      skillEl.className = 'shortage-badge shortage-NS';
+
+      // New quick stats
+      document.getElementById('detailEnglish').textContent = occ.english_requirement || '雅思4个6 (Competent English)';
+      document.getElementById('detailEducation').textContent = occ.education_requirement || 'AQF Diploma/Advanced Diploma';
+      document.getElementById('detailExperience').textContent = occ.experience_requirement || '至少1-3年相关经验';
+
+      // Income
+      document.getElementById('detailIncomeMale').textContent = occ.average_income_male || '-';
+      document.getElementById('detailIncomeFemale').textContent = occ.average_income_female || '-';
+
+      // Description
+      document.getElementById('detailDescription').textContent = occ.description || '-';
+
+      // Tasks
+      const tasksHtml = (occ.tasks || []).map(task => `<li>${task}</li>`).join('');
+      document.getElementById('detailTasks').innerHTML = tasksHtml || '<li>暂无详细职责信息</li>';
+
+      // Comprehensive Visa Table
+      const visaLabels = {
+        '189': '独立技术移民',
+        '190': '州担保永居',
+        '491': '偏远地区担保',
+        '186DE': '雇主担保(直申)',
+        '186TRT': '雇主担保(过渡)',
+        '482SID': '临时技能(核心)',
+        '482SSS': '临时技能(专家)',
+        '494': '偏远地区雇主担保'
+      };
+
+      // Build comprehensive visa eligibility
+      const visaEligibility = occ.visa_eligibility || buildDefaultVisaEligibility(occ);
+      const visaHtml = Object.entries(visaLabels).map(([visa, label]) => {
+        const elig = visaEligibility[visa];
+        const isEligible = elig && elig.eligible;
+        const score = elig?.score || (occ.visa_types && occ.visa_types[visa]?.invitation) || '-';
+        const notes = elig?.notes || '';
+
+        return `
+          <tr style="${isEligible ? '' : 'opacity:0.5;'}">
+            <td style="font-weight:600;">${visa}</td>
+            <td style="font-size:11px;color:var(--text-light);">${label}</td>
+            <td style="text-align:center;">
+              <span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${isEligible ? '#4caf50' : '#e0e0e0'};"></span>
+            </td>
+            <td style="color:${isEligible ? 'var(--primary)' : 'var(--text-light)'};font-weight:${isEligible ? '600' : '400'};">${typeof score === 'number' ? score + '分' : score}</td>
+            <td style="font-size:10px;color:var(--text-light);max-width:120px;overflow:hidden;text-overflow:ellipsis;">${notes}</td>
+          </tr>
+        `;
+      }).join('');
+      document.getElementById('detailVisaTable').innerHTML = visaHtml;
+
+      // Chart
+      renderDetailChart(occ.score_distribution);
+
+      // State Requirements Accordion
+      const stateNames = { 'NSW': '新南威尔士', 'VIC': '维多利亚', 'QLD': '昆士兰', 'SA': '南澳', 'WA': '西澳', 'TAS': '塔斯马尼亚', 'ACT': '首领地', 'NT': '北领地' };
+      const stateReqs = occ.state_requirements || {};
+      const stateAccordionHtml = Object.entries(stateNames).map(([code, name]) => {
+        const req = stateReqs[code] || {};
+        const isOpen = req.status === 'Open' || req.status === 'open';
+        const requirements = req.requirements || (isOpen ? '基本要求：EOI达到最低分数、有职业评估、满足英语要求' : '暂无开放信息');
+
+        return `
+          <div class="state-accordion-item" style="margin-bottom:8px;border:1px solid var(--border);border-radius:8px;overflow:hidden;">
+            <div class="state-accordion-header" onclick="toggleStateAccordion(this)" style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:${isOpen ? '#e8f5e9' : '#f5f5f5'};cursor:pointer;">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span style="font-weight:600;font-size:13px;">${name}</span>
+                <span class="list-type-badge ${isOpen ? 'list-type-MLTSSL' : ''}" style="font-size:10px;padding:2px 6px;background:${isOpen ? '#4caf50' : '#e0e0e0'};color:${isOpen ? '#fff' : 'var(--text-light)'};border-radius:4px;">${isOpen ? 'Open' : 'N/A'}</span>
+              </div>
+              <span style="font-size:14px;color:var(--text-light);transition:transform 0.2s;">▼</span>
+            </div>
+            <div class="state-accordion-content" style="display:none;padding:12px;background:#fff;font-size:12px;color:var(--text-dark);line-height:1.6;">
+              ${requirements}
+              ${req.minScore ? `<div style="margin-top:6px;color:var(--primary);font-weight:600;">最低邀请分: ${req.minScore}分</div>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('detailStateAccordion').innerHTML = stateAccordionHtml;
+
+      // Special Notes
+      const notesSection = document.getElementById('detailNotesSection');
+      const notesEl = document.getElementById('detailNotes');
+      if (occ.special_notes) {
+        notesEl.textContent = occ.special_notes;
+        notesSection.style.display = 'block';
+      } else {
+        notesSection.style.display = 'none';
+      }
+
+      // Competition
+      document.getElementById('detailCompetition').textContent = occ.competition_level || '-';
+      document.getElementById('detailTrend').textContent = occ.trend || '-';
+      document.getElementById('detailProcessing').textContent = occ.processing_time || '-';
+
+      // Shortage badge in competition section
+      const shortageEl = document.getElementById('detailShortage');
+      shortageEl.className = `shortage-badge shortage-${occ.shortage_status || 'NS'}`;
+      shortageEl.textContent = occ.shortage_label || '-';
+
+      // Show detail page
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById('subpage-detail').classList.add('active');
+      window.scrollTo(0, 0);
+    }
+
+    // Helper function to build default visa eligibility
+    function buildDefaultVisaEligibility(occ) {
+      const listType = occ.list_type;
+      const result = {};
+
+      // 189 - only MLTSSL
+      result['189'] = {
+        eligible: listType === 'MLTSSL',
+        score: occ.visa_types?.['189']?.invitation || '-',
+        notes: listType === 'MLTSSL' ? '独立技术移民，无州担保' : '不适用'
+      };
+
+      // 190 - MLTSSL and STSOL
+      result['190'] = {
+        eligible: listType === 'MLTSSL' || listType === 'STSOL',
+        score: occ.visa_types?.['190']?.invitation || '-',
+        notes: listType === 'MLTSSL' || listType === 'STSOL' ? '需州政府担保' : '不适用'
+      };
+
+      // 491 - all lists
+      result['491'] = {
+        eligible: true,
+        score: occ.visa_types?.['491']?.invitation || '-',
+        notes: '偏远地区州担保，需在指定地区生活'
+      };
+
+      // 186 DE - all lists (skill Level 1-3 typically)
+      result['186DE'] = {
+        eligible: occ.skill_level?.includes('Skill Level 1') || occ.skill_level?.includes('Skill Level 2') || occ.skill_level?.includes('Skill Level 3'),
+        score: '-',
+        notes: '需3年相关经验，年龄45岁以下'
+      };
+
+      // 186 TRT
+      result['186TRT'] = {
+        eligible: true,
+        score: '-',
+        notes: '需持有482为雇主工作满2-3年'
+      };
+
+      // 482 SID - core skills stream
+      result['482SID'] = {
+        eligible: true,
+        score: '-',
+        notes: '年薪需达到$73,150，2年相关经验'
+      };
+
+      // 482 SSS - specialist skills stream
+      result['482SSS'] = {
+        eligible: true,
+        score: '-',
+        notes: '年薪需达$135,000，无职业限制'
+      };
+
+      // 494 - all lists
+      result['494'] = {
+        eligible: listType === 'MLTSSL' || listType === 'STSOL' || listType === 'ROL',
+        score: '-',
+        notes: '偏远地区雇主担保，5年后可转191'
+      };
+
+      return result;
+    }
+
+    // Toggle state accordion
+    function toggleStateAccordion(headerEl) {
+      const content = headerEl.nextElementSibling;
+      const arrow = headerEl.querySelector('span:last-child');
+      if (content.style.display === 'none') {
+        content.style.display = 'block';
+        arrow.style.transform = 'rotate(180deg)';
+      } else {
+        content.style.display = 'none';
+        arrow.style.transform = 'rotate(0deg)';
+      }
+    }
+
+    function renderDetailChart(distribution) {
+      const container = document.getElementById('detailChart');
+      const max = Math.max(...distribution.map(d => d.count));
+
+      container.innerHTML = distribution.map(d => {
+        const height = (d.count / max) * 150;
+        return `
+          <div class="chart-bar" style="height: ${height}px;">
+            <span class="chart-value">${d.count}</span>
+            <span class="chart-label">${d.score}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function goBack() {
+      document.getElementById('subpage-detail').classList.remove('active');
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.querySelector('[data-tab="home"]').classList.add('active');
+      document.getElementById('page-home').classList.add('active');
+    }
+
+    // Rankings Page
+    function switchVisaTab(visa) {
+      currentVisaTab = visa;
+      document.querySelectorAll('.ranking-tab').forEach(tab => {
+        tab.classList.toggle('active', tab.dataset.visa === visa);
+      });
+      loadRankingsData();
+    }
+
+    function loadRankingsData() {
+      const data = EOI_RANKINGS;
+      const visaData = data.categories[currentVisaTab] || data.categories['189'];
+
+      document.getElementById('rankingsDate').textContent = `${data.latest_date} 更新`;
+      document.getElementById('totalInvitations').textContent = visaData.total.toLocaleString();
+      document.getElementById('totalOccupations').textContent = visaData.occupations;
+
+      // Filter and sort occupations by current visa tab
+      const filtered = data.top_occupations
+        .filter(occ => occ.visa === currentVisaTab)
+        .sort((a, b) => a.score - b.score || b.applications - a.applications);
+
+      const rankingsHtml = filtered.map((occ, idx) => {
+        // Get additional info from OCCUPATION_DATA
+        const occData = OCCUPATION_DATA.find(o => o.code === occ.code);
+        const visaInfo = occData?.visa_types[currentVisaTab] || {};
+        const score = occ.score;
+
+        const trendClass = occ.trend === 'up' ? 'trend-up' : occ.trend === 'down' ? 'trend-down' : 'trend-stable';
+        const trendIcon = occ.trend === 'up' ? '↑' : occ.trend === 'down' ? '↓' : '→';
+        const numClass = idx < 3 ? `top${idx + 1}` : '';
+        const shortageClass = occData?.shortage_status === 'S' ? 'shortage' : occData?.shortage_status === 'R' ? 'regional-shortage' : '';
+
+        return `
+          <div class="ranking-item ${shortageClass}" onclick="showOccupationDetailByCode('${occ.code}')">
+            <div class="ranking-num ${numClass}">${idx + 1}</div>
+            <div class="ranking-info">
+              <div class="ranking-name">${occ.name}</div>
+              <div class="ranking-meta">ANZSCO: ${occ.code} | <span class="list-type-badge list-type-${occ.list}" style="padding:2px 6px;font-size:10px;">${occ.list}</span> | ${occ.applications?.toLocaleString() || '-'}人申请</div>
+            </div>
+            <div>
+              <div class="ranking-score">${score}分</div>
+              <div class="${trendClass}">${trendIcon} ${occ.trend === 'up' ? '上升' : occ.trend === 'down' ? '下降' : '稳定'}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (!rankingsHtml) {
+        document.getElementById('rankingsList').innerHTML = '<div style="text-align:center;padding:40px;color:var(--text-light);">该签证类型暂无排名数据</div>';
+      } else {
+        document.getElementById('rankingsList').innerHTML = rankingsHtml;
+      }
+
+      // State Quota
+      const stateHtml = data.state_quota.map(state => `
+        <div class="state-item">
+          <div class="state-name">${state.state}</div>
+          <div class="state-status">使用 ${state.used}</div>
+        </div>
+      `).join('');
+      document.getElementById('stateQuota').innerHTML = stateHtml;
+
+      // Trend Chart
+      const trendContainer = document.getElementById('trendChart');
+      const trendMax = Math.max(...data.monthly_trend.map(m => m.count));
+      trendContainer.innerHTML = data.monthly_trend.map(m => {
+        const height = (m.count / trendMax) * 150;
+        const month = m.month.split('-')[1] + '月';
+        return `
+          <div class="chart-bar" style="height: ${height}px;">
+            <span class="chart-value">${m.count}</span>
+            <span class="chart-label">${month}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function showOccupationDetailByCode(code) {
+      const occ = OCCUPATION_DATA.find(o => o.code === code);
+      if (occ) {
+        showOccupationDetail(occ.id);
+      }
+    }
+
+    // Resources Page
+    function loadFAQ() {
+      const faqHtml = RESOURCES.faq.map((item, idx) => `
+        <div class="faq-item">
+          <div class="faq-question">
+            <span class="faq-q">Q</span>
+            <span>${item.q}</span>
+          </div>
+          <div class="faq-answer">${item.a}</div>
+        </div>
+      `).join('');
+      document.getElementById('faqList').innerHTML = faqHtml;
+    }
+
+    // Calculator
+    function showCalculator() {
+      document.getElementById('calculatorModal').classList.add('active');
+
+      // Reset selections
+      calculatorSelections = {
+        age: null,
+        english: null,
+        education: null,
+        ausExperience: null,
+        overseasExperience: null,
+        partner: null,
+        stem: false,
+        naati: false,
+        regionalStudy: false,
+        specialistEdu: false
+      };
+
+      // Age Options (18-24: 25分, 25-32: 30分, 33-39: 25分, 40-44: 15分, 45-49: 0分)
+      const ageData = [
+        { range: "18-24", points: 25 },
+        { range: "25-32", points: 30 },
+        { range: "33-39", points: 25 },
+        { range: "40-44", points: 15 },
+        { range: "45-49", points: 0 }
+      ];
+      const ageHtml = ageData.map((opt, idx) => `
+        <div class="calc-option" onclick="selectRadioOption('age', '${opt.range}', ${opt.points})">
+          <span>${opt.range} 岁</span>
+          <span class="calc-points">+${opt.points}分</span>
+        </div>
+      `).join('');
+      document.getElementById('ageOptions').innerHTML = ageHtml;
+
+      // English Options (卓越: 20分, 熟练: 10分, 普通: 0分)
+      const engData = [
+        { level: "卓越英语 (雅思8+/PTE79+)", points: 20 },
+        { level: "熟练英语 (雅思7+/PTE65+)", points: 10 },
+        { level: "普通英语 (雅思6+/PTE50+)", points: 0 }
+      ];
+      const engHtml = engData.map((opt, idx) => `
+        <div class="calc-option" onclick="selectRadioOption('english', '${opt.level}', ${opt.points})">
+          <span>${opt.level}</span>
+          <span class="calc-points">+${opt.points}分</span>
+        </div>
+      `).join('');
+      document.getElementById('englishOptions').innerHTML = engHtml;
+
+      // Education Options (博士: 20分, 硕士: 15分, 本科: 10分, Diploma: 10分)
+      const eduData = [
+        { level: "博士 (Doctorate)", points: 20 },
+        { level: "硕士 (Master's Degree)", points: 15 },
+        { level: "本科 (Bachelor Degree)", points: 15 },
+        { level: "Diploma/职业资格", points: 10 }
+      ];
+      const eduHtml = eduData.map((opt, idx) => `
+        <div class="calc-option" onclick="selectRadioOption('education', '${opt.level}', ${opt.points})">
+          <span>${opt.level}</span>
+          <span class="calc-points">+${opt.points}分</span>
+        </div>
+      `).join('');
+      document.getElementById('educationOptions').innerHTML = eduHtml;
+
+      // Australian Work Experience (3年: 10分, 5年: 15分, 8年: 20分)
+      const ausExpData = [
+        { years: "1-2年", points: 0 },
+        { years: "3年", points: 5 },
+        { years: "4年", points: 5 },
+        { years: "5年", points: 10 },
+        { years: "6年", points: 10 },
+        { years: "7年", points: 10 },
+        { years: "8年及以上", points: 15 }
+      ];
+      const ausExpHtml = ausExpData.map((opt, idx) => `
+        <div class="calc-option" onclick="selectRadioOption('ausExperience', '${opt.years}', ${opt.points})">
+          <span>澳洲工作经验 ${opt.years}</span>
+          <span class="calc-points">+${opt.points}分</span>
+        </div>
+      `).join('');
+      document.getElementById('ausExperienceOptions').innerHTML = ausExpHtml;
+
+      // Overseas Work Experience (3年: 5分, 5年: 10分, 8年: 15分)
+      const ovsExpData = [
+        { years: "1-2年", points: 0 },
+        { years: "3年", points: 5 },
+        { years: "4年", points: 5 },
+        { years: "5年", points: 10 },
+        { years: "6年", points: 10 },
+        { years: "7年", points: 10 },
+        { years: "8年及以上", points: 15 }
+      ];
+      const ovsExpHtml = ovsExpData.map((opt, idx) => `
+        <div class="calc-option" onclick="selectRadioOption('overseasExperience', '${opt.years}', ${opt.points})">
+          <span>境外工作经验 ${opt.years}</span>
+          <span class="calc-points">+${opt.points}分</span>
+        </div>
+      `).join('');
+      document.getElementById('overseasExperienceOptions').innerHTML = ovsExpHtml;
+
+      // Partner Options (单身: 0分, 有技能配偶: 10分)
+      const partnerData = [
+        { status: "单身/无配偶", points: 0 },
+        { status: "配偶是澳洲公民/PR", points: 0 },
+        { status: "配偶有技能评估+雅思6+", points: 10 }
+      ];
+      const partnerHtml = partnerData.map((opt, idx) => `
+        <div class="calc-option" onclick="selectRadioOption('partner', '${opt.status}', ${opt.points})">
+          <span>${opt.status}</span>
+          <span class="calc-points">+${opt.points}分</span>
+        </div>
+      `).join('');
+      document.getElementById('partnerOptions').innerHTML = partnerHtml;
+
+      // Other Options (STEM, NAATI, 偏远地区学习, 特殊教育)
+      const otherHtml = `
+        <div class="calc-checkbox" onclick="toggleCheckbox('stem')">
+          <span>STEM (IT/工程) 研究生</span>
+          <span class="calc-points" id="stemPoints">+10分</span>
+        </div>
+        <div class="calc-checkbox" onclick="toggleCheckbox('naati')">
+          <span>NAATI/CCL 翻译认证</span>
+          <span class="calc-points" id="naatiPoints">+5分</span>
+        </div>
+        <div class="calc-checkbox" onclick="toggleCheckbox('regionalStudy')">
+          <span>澳洲偏远地区学习</span>
+          <span class="calc-points" id="regionalStudyPoints">+5分</span>
+        </div>
+      `;
+      document.getElementById('otherOptions').innerHTML = otherHtml;
+
+      updateTotalScore();
+    }
+
+    // Radio option selection (single choice)
+    function selectRadioOption(category, value, points) {
+      // Toggle selection
+      const options = document.querySelectorAll(`#${category}Options .calc-option`);
+      options.forEach((opt, idx) => {
+        const isSelected = opt.textContent.includes(value);
+        opt.classList.toggle('selected', isSelected);
+      });
+
+      calculatorSelections[category] = points;
+      updateTotalScore();
+    }
+
+    // Checkbox toggle (multiple choice)
+    function toggleCheckbox(category) {
+      calculatorSelections[category] = !calculatorSelections[category];
+      const el = document.querySelector(`#otherOptions .calc-checkbox:nth-child(${category === 'stem' ? 1 : category === 'naati' ? 2 : 3})`);
+      if (el) {
+        el.classList.toggle('selected', calculatorSelections[category]);
+      }
+      updateTotalScore();
+    }
+
+    function selectOption(category, index, points) {
+      // Toggle selection
+      const options = document.querySelectorAll(`#${category}Options .calc-option`);
+      options.forEach((opt, idx) => {
+        opt.classList.toggle('selected', idx === index);
+      });
+
+      calculatorSelections[category] = points;
+      updateTotalScore();
+    }
+
+    function updateTotalScore() {
+      const s = calculatorSelections;
+
+      // Calculate total
+      let total = 0;
+      total += s.age || 0;
+      total += s.english || 0;
+      total += s.education || 0;
+      total += s.ausExperience || 0;
+      total += s.overseasExperience || 0;
+      total += s.partner || 0;
+      if (s.stem) total += 10;
+      if (s.naati) total += 5;
+      if (s.regionalStudy) total += 5;
+
+      document.getElementById('totalScore').textContent = total;
+
+      // Show advice
+      let advice = '';
+      if (total >= 90) {
+        advice = '🎉 极高分！189/190/491都有很大机会';
+      } else if (total >= 80) {
+        advice = '👍 高分！189希望很大，可尝试190/491';
+      } else if (total >= 70) {
+        advice = '💪 中高分，190/491州担保机会较多';
+      } else if (total >= 65) {
+        advice = '⚠️ 65分达线，建议申请190/491';
+      } else if (total >= 60) {
+        advice = '❌ 60分以下189无望，考虑190/491';
+      } else {
+        advice = '❌ 分数较低，建议提升英语或工作经验';
+      }
+      document.getElementById('scoreAdvice').textContent = advice;
+    }
+
+    function closeCalculator() {
+      document.getElementById('calculatorModal').classList.remove('active');
+    }
+
+    function showAgeCalculator() {
+      const currentYear = 2026;
+      let html = '<div class="modal-content" style="max-height:90vh;">';
+      html += '<div class="modal-header"><div class="modal-title">年龄计算器</div><div class="modal-close" onclick="closeAgeCalculator()">×</div></div>';
+      html += '<div class="modal-body">';
+      html += '<p style="font-size:13px;color:var(--text-light);margin-bottom:16px;">选择你的出生年份，计算年龄加分</p>';
+      html += '<div class="calc-section"><div class="calc-section-title">出生年份</div>';
+
+      for (let year = 2008; year >= 1977; year--) {
+        const age = currentYear - year;
+        let points = 0;
+        let pointsLabel = '';
+
+        if (age >= 18 && age <= 24) { points = 25; pointsLabel = '+25分'; }
+        else if (age >= 25 && age <= 32) { points = 30; pointsLabel = '+30分'; }
+        else if (age >= 33 && age <= 39) { points = 25; pointsLabel = '+25分'; }
+        else if (age >= 40 && age <= 44) { points = 15; pointsLabel = '+15分'; }
+        else if (age >= 45 && age <= 49) { points = 0; pointsLabel = '+0分'; }
+        else { pointsLabel = '不符合'; }
+
+        const borderStyle = points > 0 ? 'border:1px solid var(--primary);' : '';
+        html += `<div class="calc-option" style="${borderStyle}" onclick="selectBirthYear(${year}, ${points}, '${pointsLabel}')">`;
+        html += `<span>${year} 年 (${age}岁)</span><span class="calc-points">${pointsLabel}</span></div>`;
+      }
+
+      html += '</div>';
+      html += '<div class="total-points" id="ageResult"><div class="total-label">选择你的出生年份</div><div class="total-value">-</div></div>';
+      html += '</div></div>';
+
+      document.getElementById('ageCalculatorModal').innerHTML = html;
+      document.getElementById('ageCalculatorModal').classList.add('active');
+    }
+
+    function selectBirthYear(year, points, pointsLabel) {
+      document.querySelectorAll('#ageCalculatorModal .calc-option').forEach(opt => opt.classList.remove('selected'));
+      event.target.closest('.calc-option').classList.add('selected');
+
+      const age = 2026 - year;
+      document.getElementById('ageResult').innerHTML = `
+        <div class="total-label">${year}年出生 (${age}岁)</div>
+        <div class="total-value">+${points}分</div>
+      `;
+    }
+
+    function closeAgeCalculator() {
+      document.getElementById('ageCalculatorModal').classList.remove('active');
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      renderOccupations();
+
+      // Enter key search
+      document.getElementById('searchInput').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+          searchOccupations();
+        }
+      });
+
+      // Real-time search with debounce
+      document.getElementById('searchInput').addEventListener('input', (e) => {
+        const value = e.target.value;
+        // Show/hide clear button
+        document.getElementById('clearBtn').style.display = value ? 'block' : 'none';
+        // Debounce search
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(() => {
+          searchOccupations();
+        }, 300);
+      });
+    });
+
+    function clearSearch() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('clearBtn').style.display = 'none';
+      searchQuery = '';
+      renderOccupations();
+    }
+
+    // Admin Page Functions
+    function initAdminPage() {
+      updateDataStatus();
+      initImportDropZone();
+    }
+
+    function updateDataStatus() {
+      const dataInfo = getDataInfo();
+      document.getElementById('dataVersion').textContent = dataInfo.version;
+      document.getElementById('dataDate').textContent = dataInfo.date;
+      document.getElementById('occupationCount').textContent = OCCUPATION_DATA.length;
+    }
+
+    function getDataInfo() {
+      const saved = localStorage.getItem('eoi_data_info');
+      if (saved) {
+        return JSON.parse(saved);
+      }
+      return { version: 'v1.0.0', date: '2026年3月' };
+    }
+
+    function saveDataInfo(info) {
+      localStorage.setItem('eoi_data_info', JSON.stringify(info));
+    }
+
+    function initImportDropZone() {
+      const dropZone = document.getElementById('importDropZone');
+      const fileInput = document.getElementById('importFile');
+
+      if (!dropZone || !fileInput) return;
+
+      // Drag and drop
+      dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('dragover');
+      });
+
+      dropZone.addEventListener('dragleave', () => {
+        dropZone.classList.remove('dragover');
+      });
+
+      dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('dragover');
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+          handleFileSelect(files[0]);
+        }
+      });
+
+      // File input
+      fileInput.addEventListener('change', (e) => {
+        if (e.target.files.length > 0) {
+          handleFileSelect(e.target.files[0]);
+        }
+      });
+    }
+
+    let pendingImportData = null;
+
+    function handleFileSelect(file) {
+      if (!file.name.endsWith('.json')) {
+        alert('请选择 JSON 格式的文件');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (validateImportData(data)) {
+            pendingImportData = data;
+            showImportPreview(data, file.name);
+          } else {
+            alert('数据格式不正确，请检查 JSON 结构');
+          }
+        } catch (err) {
+          alert('JSON 解析失败：' + err.message);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function validateImportData(data) {
+      if (!data.occupations || !Array.isArray(data.occupations)) {
+        return false;
+      }
+      if (data.occupations.length === 0) {
+        return false;
+      }
+      const first = data.occupations[0];
+      return first.code && first.name_en && first.name_cn;
+    }
+
+    function showImportPreview(data, fileName) {
+      document.getElementById('importDropZone').style.display = 'none';
+      document.getElementById('importPreview').style.display = 'block';
+      document.getElementById('previewFileName').textContent = fileName;
+
+      const preview = data.occupations.slice(0, 3).map(occ => ({
+        code: occ.code,
+        name_cn: occ.name_cn,
+        visa_189: occ.visa_types?.['189']?.invitation || '-',
+        occupationCount: data.occupations.length
+      }));
+
+      document.getElementById('previewContent').textContent =
+        `职业数量: ${data.occupations.length}\n` +
+        `版本: ${data.version || '未指定'}\n` +
+        `更新日期: ${data.update_date || '未指定'}\n\n` +
+        `预览前3条:\n` +
+        preview.map(o => `${o.code} - ${o.name_cn} (189: ${o.visa_189}分)`).join('\n');
+    }
+
+    function confirmImport() {
+      if (!pendingImportData) return;
+
+      try {
+        // Save to localStorage
+        localStorage.setItem('eoi_occupations', JSON.stringify(pendingImportData.occupations));
+
+        // Update data info
+        const info = {
+          version: pendingImportData.version || '未知版本',
+          date: pendingImportData.update_date || new Date().toLocaleDateString('zh-CN')
+        };
+        saveDataInfo(info);
+
+        // Reload data
+        if (typeof loadOccupationData === 'function') {
+          loadOccupationData();
+        }
+
+        // Update UI
+        updateDataStatus();
+        cancelImport();
+
+        alert(`数据导入成功！\n共导入 ${pendingImportData.occupations.length} 条职业数据`);
+      } catch (err) {
+        alert('导入失败：' + err.message);
+      }
+    }
+
+    function cancelImport() {
+      pendingImportData = null;
+      document.getElementById('importPreview').style.display = 'none';
+      document.getElementById('importDropZone').style.display = 'block';
+      document.getElementById('importFile').value = '';
+    }
+
+    function exportCurrentData() {
+      const data = {
+        version: getDataInfo().version,
+        update_date: getDataInfo().date,
+        occupations: OCCUPATION_DATA
+      };
+
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `eoi_data_${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function resetToSampleData() {
+      if (!confirm('确定要重置为示例数据吗？这将恢复所有初始数据。')) return;
+
+      localStorage.removeItem('eoi_occupations');
+      localStorage.removeItem('eoi_data_info');
+
+      if (typeof loadOccupationData === 'function') {
+        loadOccupationData();
+      }
+
+      updateDataStatus();
+      alert('已重置为示例数据');
+    }
+
+    function showDataFormatHelp() {
+      alert('数据格式帮助：\n\n请确保 JSON 文件包含以下字段：\n\n1. version - 数据版本号（如 "2026.03"）\n2. update_date - 更新日期（如 "2026-03-01"）\n3. occupations - 职业数组\n\n每个职业需要包含：\n- code: ANZSCO 代码\n- name_en: 英文名称\n- name_cn: 中文名称\n- assessing_authority: 评估机构\n- visa_types: 各签证类型数据\n- shortage_status: 短缺状态\n\n详情请参考页面中的示例格式。');
+    }
+
+    // Load admin page data on init
+    document.addEventListener('DOMContentLoaded', () => {
+      initAdminPage();
+    });
+  </script>
+</body>
+</html>

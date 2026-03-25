@@ -1,0 +1,78 @@
+/**
+ * EOI 数据导入模板
+ * =================
+ * 此文件展示了正确的数据格式。请复制此格式并填充您的数据。
+ *
+ * 数据来源：澳大利亚内政部 SkillSelect EOI Data
+ * https://api.dynamic.reports.employment.gov.au/anonap/extensions/hSKLS02_SkillSelect_EOI_Data/hSKLS02_SkillSelect_EOI_Data.html
+ */
+
+{
+  "version": "2026.03",
+  "update_date": "2026-03-01",
+  "occupations": [
+    {
+      "id": 1,
+      "code": "221111",
+      "name_en": "Accountant (General)",
+      "name_cn": "普通会计",
+      "assessing_authority": "CA ANZ",
+      "skill_level": "Skill Level 1",
+      "description": "提供会计和财务报告方面的专业建议。",
+      "tasks": [
+        "制定预算报告",
+        "准备税务申报",
+        "审计财务报表",
+        "提供财务管理建议"
+      ],
+      "visa_types": {
+        "189": { "invitation": 75, "invited": 1200 },
+        "190": { "invitation": 70, "invited": 450 },
+        "491": { "invitation": 65, "invited": 380 },
+        "482": { "invitation": 60, "invited": 200 },
+        "186": { "invitation": 65, "invited": 150 }
+      },
+      "shortage_status": "NS",
+      "shortage_label": "非短缺",
+      "score_distribution": [
+        { "score": 65, "count": 300 },
+        { "score": 70, "count": 250 },
+        { "score": 75, "count": 200 },
+        { "score": 80, "count": 150 },
+        { "score": 85, "count": 100 },
+        { "score": 90, "count": 50 },
+        { "score": 95, "count": 20 },
+        { "score": 100, "count": "<20" }
+      ],
+      "state_status": {
+        "NSW": { "190": "75", "491": "70" },
+        "VIC": { "190": "70", "491": "65" },
+        "QLD": { "190": "70", "491": "65" },
+        "SA": { "190": "65", "491": "60" },
+        "WA": { "190": "75", "491": "70" },
+        "TAS": { "190": "65", "491": "60" },
+        "ACT": { "190": "70", "491": "65" },
+        "NT": { "190": "65", "491": "60" }
+      }
+    },
+    {
+      "id": 2,
+      "code": "261312",
+      "name_en": "Programmer",
+      "name_cn": "程序员",
+      "assessing_authority": "ACS",
+      "skill_level": "Skill Level 1",
+      "visa_types": {
+        "189": { "invitation": 70, "invited": 800 },
+        "190": { "invitation": 65, "invited": 300 },
+        "491": { "invitation": 60, "invited": 250 }
+      },
+      "shortage_status": "S",
+      "shortage_label": "短缺",
+      "state_status": {
+        "NSW": { "190": "65", "491": "60" },
+        "VIC": { "190": "65", "491": "60" }
+      }
+    }
+  ]
+}
